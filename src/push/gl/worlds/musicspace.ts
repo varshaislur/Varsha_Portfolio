@@ -5,6 +5,7 @@ import { colour, lacquer, steel, type Colour } from "../set";
 import { see } from "../shots";
 import { smallFont, widthOf } from "../type";
 import { chalk, drop, getUp, many, person, plunge, print, row, workshop, type Scene, type Shop, type World } from "./scene";
+import { row as beats, type Hit } from "../score";
 
 const PEOPLE = ["butter", "mint", "cobalt", "lilac"] as const;
 
@@ -124,7 +125,7 @@ function story(tall: boolean): Scene {
 
   const axis = vec(0, 0, 0), p = vec(0, 0, 0), q = vec(0, 0, 0);
   return {
-    root, END, lamps: w.lamps, loose: w.loose, dispose: w.dispose,
+    root, END, score: [...votes.map((v): Hit => [v.at + FLY, "note"]), [TOP, "thud", 0.4], [LEANT, "wood", 0.7], [LAND, "thud", 0.6], [ARM + 0.4, "tick"], ...beats(Math.floor(SPIN / 0.15), PLAY, 0.15, "wood", 0.3)], lamps: w.lamps, loose: w.loose, dispose: w.dispose,
     set(t) {
       chain.set(t);
       const playing = step(PLAY, PLAY + 0.3, t) * (1 - step(PLAY + SPIN - 1.4, PLAY + SPIN + 0.2, t)), pulse = Math.exp(-(((Math.max(0, t - PLAY) * 2.1) % 1) * 4));
@@ -251,7 +252,7 @@ function closer(tall: boolean): Scene {
   print("Next", 0.62, flag, 0, 0.62, 0.182, { align: "middle", ink: chalk });
   const glow = w.lamp(at.x, at.z + 4, colour("butter"), 13);
   return {
-    root, END, lamps: w.lamps, loose: w.loose, dispose: w.dispose,
+    root, END, score: [...list.map((v): Hit => [v.at + FLY, "wood", 0.5]), [NEXT, "bell", 0.5]], lamps: w.lamps, loose: w.loose, dispose: w.dispose,
     set(t) {
       crowd.forEach((c, i) => {
         const mine = list.filter((v) => v.who === i), k = mine.reduce((s, v) => s + 4 * clamp((t - v.at + 0.16) / 0.34) * (1 - clamp((t - v.at + 0.16) / 0.34)), 0);

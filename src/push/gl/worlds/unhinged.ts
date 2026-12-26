@@ -4,6 +4,7 @@ import { block, chrome, dominoes, group, paint, put, rod, vec } from "../parts";
 import { colour, lacquer } from "../set";
 import { see } from "../shots";
 import { drop, heart, many, pop, print, row, workshop, type Scene, type World } from "./scene";
+import { row as beats, type Hit } from "../score";
 
 /** Something behind the door knocks. The pins fly out, the door comes down flat, and everybody's posts pour out over it. */
 function story(tall: boolean): Scene {
@@ -98,7 +99,7 @@ function story(tall: boolean): Scene {
   const glow = w.lamp(at.x, at.z + 3.5, colour("butter"), 17), spill = w.lamp(at.x + (tall ? 1 : 6), tall ? 2 : 0, colour("pink"), 13);
   const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), one_ = vec(1, 1, 1), p = vec(0, 0, 0);
   return {
-    root, END, lamps: w.lamps, loose: w.loose, dispose: w.dispose,
+    root, END, score: [...knocks.map((t, i): Hit => [t, "thud", 0.5 + i * 0.12]), [ONE, "steel", 0.7], [TWO, "steel", 0.7], [SLAM, "thud"], ...cards.map((c): Hit => [c.at + c.T, "wood", 0.15]), ...hearts.map((h): Hit => [h.at, "glass"])], lamps: w.lamps, loose: w.loose, dispose: w.dispose,
     set(t) {
       chain.set(t);
       // Each knock is harder than the last.
@@ -195,7 +196,7 @@ function closer(tall: boolean): Scene {
   }, [posts.map((q) => q.i)]);
   const DONE = GO + moves.length * EACH, END = DONE + 1.6, lamp = w.lamp(at.x, at.z + 4, colour("butter"), 13), cool = w.lamp(at.x - 6, at.z + 2, colour("pink"), 10);
   return {
-    root, END, lamps: w.lamps, loose: w.loose, dispose: w.dispose,
+    root, END, score: [...moves.map((m): Hit => [m.at + 0.84, "wood", 0.7]), ...beats(N, DONE + 0.12, 0.07, "glass")], lamps: w.lamps, loose: w.loose, dispose: w.dispose,
     set(t) {
       let hot = 0;
       posts.forEach((q) => {

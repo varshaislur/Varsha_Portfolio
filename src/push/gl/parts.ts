@@ -4,6 +4,7 @@ import { mergeGeometries, mergeVertices, toCreasedNormals } from "three/addons/u
 import type { Mirrored } from "./ball";
 import { clamp, G } from "./maths";
 import { lacquer, steel, type Colour, type Finish } from "./set";
+import { hear } from "../hear";
 
 export const vec = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 
@@ -205,12 +206,16 @@ export function dominoes(list: Domino[], size: { h: number; w: number; t: number
   m.frustumCulled = false;
   parent.add(m);
   list.forEach((d, i) => m.setColorAt(i, d.colour));
-  const M = new THREE.Matrix4(), A = new THREE.Matrix4();
+  const M = new THREE.Matrix4(), A = new THREE.Matrix4(), down = new Uint8Array(list.length);
   return {
     mesh: m,
     set(R: number) {
       list.forEach((d, i) => {
-        const a = d.lean(R);
+        const a = d.lean(R), hit = a > 0.05 ? 1 : 0;
+        if (hit !== down[i]) {
+          down[i] = hit;
+          hear("wood", clamp((h * (d.size ?? 1)) / 7), !hit);
+        }
         M.makeRotationY(d.heading).setPosition(d.x, d.y, d.z);
         if (d.size) M.multiply(A.makeScale(d.size, d.size, d.size));
         // Tips over its leading bottom edge.

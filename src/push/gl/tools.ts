@@ -10,6 +10,7 @@ import { see } from "./shots";
 import { Tape } from "./tape";
 import { track } from "./track";
 import { lettering, round, widthOf } from "./type";
+import { row } from "./score";
 
 const TIP = 0.42; // seconds the cup before takes to let go
 const RIDE = 0.59;
@@ -335,6 +336,7 @@ export function buildTools(tall: boolean, before: Chapter): Tools {
 
   return {
     root, set, tape, seen, landed, shots, dir, serve,
+    score: [[LAND, "thud"], [HIT, "steel"], ...row(6, HIT, 0.035, "note", 0.5), [CAUGHT, "cup", 0.6], [CUPPED, "cup"], [BACK, "steel", 0.7], [TOSS, "thud", 0.4], [STRIKE, "steel"]],
     tipping: (R) => dir * 1.62 * step(T0, T0 + TIP * 1.15, R),
     events: { START: T0, LAND, SHOW: CAUGHT + 0.45, CLEAR: LAND + 1, SWIRL, GULPED, REL, HIT, CAUGHT, CUPPED, END, FREE, BACK, OUT2, TOSS, STRIKE },
     lamps: [

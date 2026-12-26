@@ -11,6 +11,7 @@ import { colour, lacquer } from "./set";
 import { see } from "./shots";
 import { Tape } from "./tape";
 import { CAP, font, widthOf } from "./type";
+import { type Hit } from "./score";
 
 const TIP = 0.42, WAIT = 0.85; // the camera comes down first
 const TINTS: Colour[] = ["cream", "cream", "cream", "cream", "cream", "butter", "butter", "butter", "gold", "pink", "pink", "sky"];
@@ -281,6 +282,7 @@ export function buildContact(tall: boolean, before: Chapter): Chapter {
   let began = -1;
   return {
     root, set, tape, seen, shots,
+    score: [[HIT, "thud"], [OPEN, "steel", 0.6], ...way.filter((_, i) => i % 9 === 0).map((w): Hit => [w.at, "glass", 0.55]), [HOME, "bell", 0.8], [HOME + 0.5, "cup"]],
     landed: world(p.x, 0, p.z),
     tipping: (R) => 1.62 * clamp((R - T0 - WAIT) / (TIP * 1.15)) ** 2,
     events: { START: T0, LAND: HIT, SHOW: EMPTY + 0.4, CLEAR: OPEN + 2.3, OPEN, EMPTY, HOME, CUPPED: HOME + 0.5, END },

@@ -11,6 +11,7 @@ import { Tape } from "./tape";
 import type { Tools } from "./tools";
 import { topple } from "./topple";
 import { lettering, widthOf } from "./type";
+import { row, type Hit } from "./score";
 
 /** One slab for the title and one for each project. They fall towards the camera, and the ball comes hopping down over them. */
 export function buildWork(tall: boolean, before: Chapter): Chapter & { goal: THREE.Vector3; dir: 1 | -1 } {
@@ -140,6 +141,8 @@ export function buildWork(tall: boolean, before: Chapter): Chapter & { goal: THR
   const rest = (i: number) => on(i, END, WIDE / 2 + 0.9);
   return {
     root, set, tape, seen, shots, goal, dir, landed: W(AWAY, 0), tip: cup.tip,
+    // The serve belongs to the stop before, but it is over by then.
+    score: [[LAND, "steel", 0.6], ...row(many, LAND, BEAT, "wood"), ...hops.slice(1).map((t): Hit => [t, "note"]), [CUPPED, "cup"]],
     events: { START: T0, LAND, SHOW: hops[last] + 0.1, CLEAR: LAND + 1.1, FLAT: LAND + (last + 6) * BEAT, CUPPED, END },
     lamps: slabs.map((s, i) => ({ ...lampAt(W(AWAY + i * GAP + H * 0.8, 0, (i % 2 ? 1 : -1) * (WIDE / 2 + 1))), colour: s.colour, glow: s.glow })),
     under: {

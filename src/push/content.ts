@@ -63,12 +63,12 @@ export const work = [
   { id: 6, path: "unisphere", name: "Unisphere", text: "An app where college committees post and students follow. Built by a team of two.", colour: "#35b7d6", ink: "ink" },
 ] as const;
 
-/** Oldest first. `name` and `when` are on the bridges, `text` stands beside them. */
-export const path: readonly { id: string; name: string; when: string; text: string; href?: string; open?: string }[] = [
-  { id: "college", name: "D.J. Sanghvi", when: "2022 to 2026", text: "B.Tech in Computer Engineering at D.J. Sanghvi College. CGPA 9.2." },
-  { id: "vighnotech", name: "Vighnotech", when: "June to August 2024", text: "React Native developer. Worked on Wealthify, an app for keeping track of investments.", href: "/experience/2", open: "Open role" },
-  { id: "unicode", name: "Unicode", when: "June 2024 to May 2025", text: "React Native mentor to seven students.", href: "/experience/3", open: "Open role" },
-  { id: "micron", name: "Micron", when: "January to February 2025", text: "Web developer at Micron Instruments. Built the site for their solar trackers, MicronSolar.", href: "/experience/1", open: "Open role" },
-  { id: "hackniche", name: "HackNiche 3.0", when: "March 2025", text: "Second of 40 teams, with the Inventory System.", href: "/work/inventory-system", open: "Open project" },
-  { id: "zs", name: "ZS", when: "Since 27 July 2026", text: "Business Technology Solutions Associate. This one is still standing." },
+/** Oldest first. `name` and `when` are on the bridges, `text` stands beside them, and `fact` is for the facts page. */
+export const path: readonly { id: string; name: string; when: string; text: string; href?: string; open?: string; fact: [name: string, text: string] }[] = [
+  { id: "college", name: "D.J. Sanghvi", when: "2022 to 2026", text: "B.Tech in Computer Engineering at D.J. Sanghvi College. CGPA 9.2.", fact: ["D.J. Sanghvi College", "B.Tech in Computer Engineering. CGPA 9.2."] },
+  { id: "vighnotech", name: "Vighnotech", when: "June to August 2024", text: "React Native developer. Worked on Wealthify, an app for keeping track of investments.", href: "/experience/2", open: "Open role", fact: ["Vighnotech", "React Native developer. Worked on Wealthify, an app for keeping track of investments."] },
+  { id: "unicode", name: "Unicode", when: "June 2024 to May 2025", text: "React Native mentor to seven students.", href: "/experience/3", open: "Open role", fact: ["Unicode", "React Native mentor to seven students."] },
+  { id: "micron", name: "Micron", when: "January to February 2025", text: "Web developer at Micron Instruments. Built the site for their solar trackers, MicronSolar.", href: "/experience/1", open: "Open role", fact: ["Micron Instruments", "Web developer. Built the site for their solar trackers, MicronSolar."] },
+  { id: "hackniche", name: "HackNiche 3.0", when: "March 2025", text: "Second of 40 teams, with the Inventory System.", href: "/work/inventory-system", open: "Open project", fact: ["HackNiche 3.0", "Second of 40 teams, with the Inventory System."] },
+  { id: "zs", name: "ZS", when: "Since 27 July 2026", text: "Business Technology Solutions Associate. This one is still standing.", fact: ["ZS", "Business Technology Solutions Associate."] },
 ];

@@ -13,7 +13,7 @@ let failed = 0;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function check(name, options, test, address = `${url}?check`) {
-  const context = await browser.newContext({ viewport: wide, ...options, expect: undefined }), page = await context.newPage(), problems = [];
+  const context = await browser.newContext({ viewport: wide, ...options, expect: undefined, script: undefined, flat: undefined }), page = await context.newPage(), problems = [];
   page.on("pageerror", (e) => problems.push(e.message));
   // `options.expect` is an error the check causes on purpose.
   page.on("console", (m) => options.expect?.test(m.text()) ? 0 : m.type() === "error" || /GL_INVALID|could not start/.test(m.text()) ? problems.push(m.text().slice(0, 160)) : 0);
@@ -29,9 +29,10 @@ async function check(name, options, test, address = `${url}?check`) {
     is(what, ok(s), { R: s.R, want: s.want, stop: s.stop, copy: s.copy, dark: s.dark, wave: s.wave });
     return s;
   };
+  if (options.script) await page.addInitScript(options.script);
   try {
     await page.goto(address);
-    if (options.javaScriptEnabled !== false) await page.waitForSelector("canvas[data-on]", { timeout: 30000 });
+    if (options.javaScriptEnabled !== false && !options.flat) await page.waitForSelector("canvas[data-on]", { timeout: 30000 });
     await test({ page, is, state, until });
   } catch (e) {
     problems.push(e.message.split("\n")[0]);
@@ -41,6 +42,20 @@ async function check(name, options, test, address = `${url}?check`) {
   await context.close();
 }
 const scroll = (page, screens) => page.evaluate((k) => scrollTo({ top: innerHeight * k }), screens);
+
+/** Puts an ear on everything that goes to the loudspeakers. */
+const ear = () => {
+  const plug = AudioNode.prototype.connect;
+  AudioNode.prototype.connect = function (to, ...rest) {
+    if (to === this.context.destination) {
+      const a = this.context.createAnalyser(), d = new Float32Array(a.fftSize);
+      plug.call(this, a);
+      window.__loud = () => (a.getFloatTimeDomainData(d), Math.max(...d.map(Math.abs)));
+    }
+    return plug.call(this, to, ...rest);
+  };
+};
+const at = (path) => new URL(path, url).href;
 
 const checks = [
   ["scrolling during the opening, then back up while About is still falling", {}, async ({ page, until, is }) => {
@@ -270,6 +285,92 @@ const checks = [
     is("starts dark", (await state()).dark, await state());
     is("nothing sticks out sideways", await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), await page.evaluate(() => document.documentElement.scrollWidth));
   }],
+  // ---------- the extras ----------
+  ["sound: off until it is asked for, and off again", { script: ear }, async ({ page, is }) => {
+    const button = page.getByRole("switch", { name: "Sound" }), loudest = (ms) => page.evaluate(async (ms) => {
+      let top = 0;
+      for (const end = performance.now() + ms; performance.now() < end; await new Promise((r) => setTimeout(r, 20))) top = Math.max(top, window.__loud?.() ?? 0);
+      return top;
+    }, ms);
+    is("nothing is even loaded before", !(await page.evaluate(() => !!window.__loud)) && (await button.getAttribute("aria-checked")) === "false", 0);
+    await button.click();
+    await page.waitForFunction(() => window.__loud, null, { timeout: 5000 });
+    await sleep(900);
+    const on = await loudest(3000);
+    is("the falling dominoes can be heard", on > 0.03 && on <= 1, on);
+    await button.click();
+    await sleep(900);
+    is("and then it is silent", (await loudest(600)) < 0.002, await loudest(100));
+  }],
+  ["watch it run: it goes on by itself, and scrolling takes over", {}, async ({ page, until, state, is }) => {
+    await page.getByRole("button", { name: "Watch it run" }).click();
+    await until("goes on to About", (s) => s.want === 1, 16000);
+    await until("and to the next", (s) => s.want === 2, 16000);
+    is("the page comes along", Math.abs(await page.evaluate(() => scrollY / innerHeight - 2)) < 0.02, await page.evaluate(() => scrollY / innerHeight));
+    is("Stop takes the place of the links", (await page.getByRole("button", { name: "Stop" }).isVisible()) && !(await page.locator('.top a[href="/facts"]').isVisible()), 0);
+    await page.mouse.wheel(0, -40);
+    await page.waitForFunction(() => !document.documentElement.hasAttribute("data-watching"), null, { timeout: 1000 }).catch(() => {});
+    is("and the links are back", (await page.getByRole("button", { name: "Stop" }).count()) === 0 && (await page.locator('.top a[href="/facts"]').isVisible()), 0);
+    await until("and comes to rest", (s) => s.R === s.NAME || s.R === s.about.END || s.R === s.tools.END, 14000);
+    const r = (await state()).R;
+    await sleep(4500);
+    is("where it stays", (await state()).R === r, (await state()).R - r);
+  }],
+  ["watch it run: from the menu of a phone, further down", { viewport: phone, isMobile: true, hasTouch: true }, async ({ page, until, is }) => {
+    await page.locator(".row-button").tap();
+    await page.getByRole("dialog").getByRole("button", { name: "Watch it run" }).tap();
+    await until("starts at the beginning", (s) => s.want === 0, 2000);
+    await until("and goes on from there", (s) => s.want === 1 && s.R > s.NAME, 16000);
+    await page.getByRole("button", { name: "Stop" }).press("Enter");
+    await sleep(100);
+    is("the keyboard is not left nowhere", await page.evaluate(() => !!document.activeElement.closest(".top a")), await page.evaluate(() => document.activeElement.tagName));
+    await until("stops at a good place", (s) => s.R === s.about.END && s.copy === "about", 12000);
+  }, `${url}?check#work`],
+  ["facts: no 3D, one printed page, and on to the start", { flat: true }, async ({ page, is }) => {
+    await sleep(900);
+    is("the 3D is not started", !(await page.locator("canvas[data-on]").count()), 0);
+    is("everything is on it", (await page.locator(".tablet li").count()) === 17 && (await page.locator(".tablet dt").count()) === 6, [await page.locator(".tablet li").count(), await page.locator(".tablet dt").count()]);
+    const pages = (await page.pdf({ preferCSSPageSize: true })).toString("latin1").match(/\/Type\s*\/Page[^s]/g).length;
+    is("it prints on one page", pages === 1, pages);
+    await page.locator(".top-name").click();
+    await page.waitForURL("**/push", { timeout: 9000 });
+    await page.waitForSelector("canvas[data-on]:not([data-cut])", { timeout: 15000 });
+    await page.waitForFunction(() => document.querySelector("#start").hasAttribute("data-open") || document.documentElement.hasAttribute("data-ready"), null, { timeout: 15000 });
+    is("the page change is over", (await page.waitForFunction(() => !document.documentElement.dataset.turning, null, { timeout: 4000 }).catch(() => 0)) !== 0, 0);
+  }, at("/facts")],
+  ["page changes: to the facts and back, twice, with the lights changed in between", {}, async ({ page, until, state, is }) => {
+    for (const dark of [true, false]) {
+      await page.locator('.top a[href="/facts"]').click();
+      await page.waitForURL("**/facts", { timeout: 9000 });
+      await page.waitForFunction(() => !document.documentElement.dataset.turning, null, { timeout: 5000 });
+      await page.getByRole("switch", { name: "Lights" }).click();
+      const text = await page.evaluate(() => [getComputedStyle(document.querySelector(".top")).color, getComputedStyle(document.documentElement).backgroundColor]);
+      is("the top can be read", text[0] !== text[1], text);
+      await page.locator('.top a[href="/push#contact"]').click();
+      await page.waitForURL("**/push#contact", { timeout: 9000 });
+      await page.waitForFunction(() => !document.documentElement.dataset.turning, null, { timeout: 5000 });
+      await until("Contact me is there", (s) => s.want === 8 && s.R === s.contact?.END && s.copy === "contact" && s.dark === dark, 20000);
+    }
+    is("it is drawing the right page", (await state()).stop === "contact", (await state()).stop);
+  }, `${url}?check#about`],
+  ["page changes: with less motion there is only a short fade", { reducedMotion: "reduce" }, async ({ page, is }) => {
+    is("nothing to watch or to hear", !(await page.getByRole("button", { name: "Watch it run" }).isVisible()) && !(await page.getByRole("switch", { name: "Sound" }).isVisible()), 0);
+    await page.locator('.top a[href="/facts"]').click();
+    await page.waitForURL("**/facts", { timeout: 5000 });
+    is("no slab", !(await page.evaluate(() => document.documentElement.dataset.turning)), 0);
+  }],
+  ["missing page: the domino goes back in, and the chain runs home", { flat: true, expect: /404/ }, async ({ page, is }) => {
+    is("it says so", (await page.locator("h1").textContent()) === "This page is missing.", 0);
+    is("nothing sticks out sideways", await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 0);
+    await page.locator(".gap").focus();
+    await page.keyboard.press("Enter");
+    await sleep(1500);
+    is("they all fall", (await page.locator(".at").first().evaluate((x) => +x.style.getPropertyValue("--a"))) > 0.8, 0);
+    await page.waitForURL("**/push", { timeout: 6000 });
+  }, at("/no/such/page")],
+  ["missing page: without scripts, and with less motion", { flat: true, expect: /404/, javaScriptEnabled: false }, async ({ page, is }) => {
+    is("both ways home are links", (await page.locator('a[href="/push"]').count()) === 2, await page.locator("a").count());
+  }, at("/work/nothing-here")],
   // ---------- the project pages ----------
   ["a project: it plays, rests, and plays again", {}, async ({ page, is }) => {
     const at = () => page.evaluate(() => ({ ...window.__world.state(), rest: document.querySelector("[data-scene=story]").hasAttribute("data-rest") }));

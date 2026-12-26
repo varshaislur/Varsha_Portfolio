@@ -11,6 +11,7 @@ import { Tape } from "./tape";
 import { topple } from "./topple";
 import { track } from "./track";
 import { lettering, smallFont, widthOf } from "./type";
+import { type Hit } from "./score";
 
 const TIP = 0.42; // seconds the cup before takes to let go
 const THICK = 0.5, LONG = 5.2, PITCH = 6.1, PIER = 0.5; // the drawbridges, how far apart they are, and what they rest on
@@ -215,6 +216,7 @@ export function buildLed(tall: boolean, before: Chapter): Led {
 
   return {
     root, set, tape, seen, shots, goal, dir, landed: spot,
+    score: [[PRESS, "thud"], ...lands.map((t): Hit => [t, "wood"]), ...pushed.map((t): Hit => [t, "wood", 0.5]), [THUMP, "thud"], [BUMP, "cup"]],
     wall: { near: GATE - DISH, far: GATE - DISH + 1.1, top: TOP + TALL },
     tip(up) {
       bowl.position.y = up;

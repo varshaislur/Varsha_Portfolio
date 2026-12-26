@@ -1,11 +1,12 @@
 import * as THREE from "three";
 import { stops, work } from "../content";
-import { onJump, onUndo, setStop } from "../store";
+import { isWatching, onJump, onThemeChange as onChange, onUndo, setStop, setWatching } from "../store";
 import { journey } from "./camera";
 import { isTall, type House } from "./house";
 import type { Show } from "./host";
 import { aim, clamp, mix, step } from "./maths";
 import { TABLE } from "./name";
+import { play, roller } from "./score";
 import type { Quality } from "./stage";
 import { buildWorld, STOPS, type World } from "./world";
 
@@ -46,9 +47,14 @@ export async function direct(house: House): Promise<Show> {
   // ---------- one picture ----------
   /** Falling into a slab, on the way to its project, or climbing out again. */
   let dive: { i: number; u: number; to: 0 | 1; done(): void } | undefined;
+  let heard = 0;
+  const roll = roller();
   function draw(time: number, dt: number) {
     const shot = camera(R, st.camera.aspect), e = world.chapters[1]?.events, hole = world.chapters[want]?.dive;
     world.set(R);
+    for (const c of world.chapters) if (c.root.visible) play(c.score, heard, R);
+    heard = R;
+    roll(world.ball.mesh.position, dt, rate !== 0);
     if (dive && hole) {
       const u = dive.u, k = u * u * (3 - 2 * u), to = hole.into(dive.i);
       shot.look.lerp(to.look, step(0, 0.8, u));
@@ -101,7 +107,7 @@ export async function direct(house: House): Promise<Show> {
   }
 
   // ---------- the clock ----------
-  let id = 0, before = 0, moved = false, idle = 0, fade = 0, undoing = false;
+  let id = 0, before = 0, moved = false, idle = 0, fade = 0, undoing = false, opened = false;
   /** Far-off stops are reached by a cut: the picture dips, and comes back just before that stop's colour lands. */
   function cut() {
     const at = world.leg(R), away = want - at;
@@ -121,6 +127,7 @@ export async function direct(house: House): Promise<Show> {
     const reach = built() < STOPS ? Math.max(0, built() - 2) : last, goal = rest(Math.min(want, reach)), left = goal - R, at = world.leg(R), far = Math.abs(want - at) > 1 && !undoing;
     if (undoing && (want || left > -1e-3)) undoing = false;
     idle = Math.abs(left) < 1e-4 ? idle + dt : 0;
+    if (watched && atRest() && idle > pause(want)) lead();
     // One stop at a time, while the picture is still or dipped. Without hurry, two ahead is enough.
     const hidden = fade > 0.2, short = built() < Math.min(STOPS, want + 2);
     if (!warming && !dive && built() < STOPS && (hidden ? short : idle > (want > reach ? 0 : 0.5) && built() < want + 3)) {
@@ -188,6 +195,39 @@ export async function direct(house: House): Promise<Show> {
     if (moved && raw < 250) house.judge(raw);
     moved = true;
   }
+
+  // ---------- playing by itself ----------
+  let watched = false, awake: WakeLockSentinel | undefined;
+  /** Long enough to read what a stop says, less the time it has been there already. */
+  const reading = stops.map((_, i) => (sections[i]?.querySelector(".copy")?.textContent ?? "").split(/\s+/).length / 4.2);
+  const pause = (i: number) => clamp(reading[i] - (rest(i) - world.chapters[i].events.SHOW) / PACE, i ? 1.1 : 0.4, 3.4);
+  /** On to the next stop, and the page along with it. */
+  function lead() {
+    if (want === last) return setWatching(false);
+    bound = want + 1;
+    head(bound);
+    scrollTo({ top: sections[want]?.offsetTop, behavior: "instant" });
+  }
+  const offWatch = onChange(() => {
+    if (watched === isWatching()) return;
+    watched = !watched;
+    if (!watched) return void awake?.release().catch(() => {});
+    // A phone would go dark half way through.
+    navigator.wakeLock?.request("screen").then((lock) => {
+      if (watched) awake = lock;
+      else void lock.release();
+    }).catch(() => {});
+    if (!want) return;
+    bound = 0;
+    head(0);
+    scrollTo({ top: 0, behavior: "instant" });
+  });
+  /** Whoever scrolls takes over. */
+  const stopWatching = () => watched && setWatching(false);
+  const onKey = (e: KeyboardEvent) => {
+    const own = (e.target as Element).closest?.("a,button,dialog");
+    if (e.key === "Escape" || (!own && [" ", "Home", "End", "PageUp", "PageDown", "ArrowUp", "ArrowDown"].includes(e.key))) stopWatching();
+  };
 
   // ---------- what the visitor does ----------
   let resting: ReturnType<typeof setTimeout> | undefined, held = false, bound = -1;
@@ -319,6 +359,9 @@ export async function direct(house: House): Promise<Show> {
   const onShow = () => (dirty = 2);
   const off = new AbortController(), on = { signal: off.signal, passive: true };
   addEventListener("scroll", onScroll, on);
+  addEventListener("wheel", stopWatching, on);
+  addEventListener("touchmove", stopWatching, on);
+  addEventListener("keydown", onKey, on);
   addEventListener("touchstart", onHold, on);
   addEventListener("touchend", onHold, on);
   addEventListener("touchcancel", onHold, on);
@@ -358,16 +401,20 @@ export async function direct(house: House): Promise<Show> {
     };
   }
 
+  const slab = (path: string) => work.findIndex((w) => w.path === path);
+  const leads = (to: string) => slab(to) >= 0 && !!world.chapters[want]?.dive && atRest() && !still.matches;
   return {
+    leads,
     async leave(to) {
-      const i = work.findIndex((w) => w.path === to), hole = world.chapters[want]?.dive;
+      const i = slab(to);
       hover(-1);
-      if (i < 0 || !hole || !atRest() || still.matches) return;
+      if (!leads(to)) return;
       await new Promise<void>((done) => (dive = { i, u: 0, to: 1, done }));
       words();
     },
     pause() {
       live = false;
+      setWatching(false);
       dive = undefined;
       cancelAnimationFrame(id);
       clearTimeout(resting);
@@ -385,8 +432,9 @@ export async function direct(house: House): Promise<Show> {
       undoing = false;
       rate = 0;
       R = rest(Math.min(want, built() - 1));
-      if (!want && !from) R = still.matches ? R : 0; // the opening plays once, on arrival
-      const i = work.findIndex((w) => w.path === from);
+      if (!want && !opened) R = still.matches ? R : 0; // the opening plays once, on arrival
+      opened = true;
+      const i = from ? slab(from) : -1;
       if (i >= 0 && world.chapters[want]?.dive && want < built() && !still.matches) dive = { i, u: 1, to: 0, done() {} };
       if (dive) world.chapters[want].dive?.open(dive.i, 1);
       setStop(want);
@@ -409,6 +457,7 @@ export async function direct(house: House): Promise<Show> {
       html.style.cursor = "";
       offJump();
       offUndo();
+      offWatch();
       cancelAnimationFrame(id);
       clearTimeout(resting);
     },

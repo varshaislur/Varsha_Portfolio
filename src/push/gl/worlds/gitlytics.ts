@@ -7,6 +7,7 @@ import { see } from "../shots";
 import { Tape } from "../tape";
 import { smallFont, widthOf } from "../type";
 import { cascade, drop, getUp, lying, many, pop, print, row, workshop, type Scene, type World } from "./scene";
+import { row as beats, type Hit } from "../score";
 
 /** Every commit in Educare's public history, by day and by hour in India, read from GitHub in December 2026. */
 const DAYS: { day: string; hours: Record<number, number> }[] = [
@@ -113,7 +114,7 @@ function story(tall: boolean): Scene {
   const nudge = w.sway(sign.position.x, SY, sign.position.z, 0.3), M = new THREE.Matrix4(), R = new THREE.Matrix4();
   const hot = w.lamp(tall ? -3 : 6, tall ? -4 : -3, colour("orange"), 15), warm = w.lamp(tall ? 0 : -8, tall ? 6 : -1, colour("butter"), 13);
   return {
-    root, END, tape, lamps: w.lamps, loose: w.loose, dispose: w.dispose,
+    root, END, score: [...beats(total, RISE, EACH, "wood", 0.1), ...towers.map((q): Hit => [q.falls, "wood", 0.5]), ...beats(43, STAND, BACK, "wood", 0.1)], tape, lamps: w.lamps, loose: w.loose, dispose: w.dispose,
     set(t) {
       chain.set(t);
       // The wave: every tile tips up from behind as it passes.
@@ -202,7 +203,7 @@ function closer(tall: boolean): Scene {
   const WRITE = PRESS + 0.35, STEP = 0.36, STEPS = parts.length + 1, DONE = WRITE + STEPS * STEP, END = DONE + 1.1, hang = w.sway(px, PH * 0.7, pz, 0.35);
   const lamp = w.lamp(px, pz + 4, colour("cream"), 13), row_ = w.lamp(L.x + 5, L.z + 1, colour("orange"), 13);
   return {
-    root, END, lamps: w.lamps, loose: w.loose, dispose: w.dispose,
+    root, END, score: [...hits.map((t): Hit => [t, "wood"]), [PRESS, "thud", 0.5], ...beats(STEPS, WRITE, STEP, "note"), [DONE, "bell", 0.5]], lamps: w.lamps, loose: w.loose, dispose: w.dispose,
     set(t) {
       const leans = lean(t);
       let lit = 0;

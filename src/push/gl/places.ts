@@ -11,6 +11,7 @@ import { see } from "./shots";
 import { Dial, Tape } from "./tape";
 import * as toys from "./toys";
 import { track } from "./track";
+import { row } from "./score";
 
 const UPTO = 0.95, TIP = 0.42; // seconds the pole takes to lift the bowl, and the bowl to tip over
 const QUAY = 1.75, FM = 17; // the Mumbai table: how high it is and where it starts
@@ -441,6 +442,7 @@ export function buildPlaces(tall: boolean, before: Chapter): Places {
 
   return {
     root, set, tape, seen, shots, dir,
+    score: [[LAND, "thud"], [HIT, "steel", 0.7], ...row(4, NUDGED, SLIDE, "glass"), [PUSHED, "wood", 0.6], [SHOVED, "thud", 0.5], [BELL, "bell", 0.8], [DROPPED, "cup"], ...row(Math.floor((ARRIVE - LEAVE - 0.7) / 0.29), LEAVE + 0.3, 0.29, "tick", 0.7), ...row(Math.floor((ARRIVE - LEAVE - 0.7) / 0.29), LEAVE + 0.39, 0.29, "tick", 0.4), [ARRIVE, "thud", 0.5], [OPEN, "note"]],
     goal: hang.clone().setY(RAIL + PLATEAU + CUP),
     landed: W(FM + 0.5, 0),
     /** The next stop has its own copy of the umbrella and the bowl, and flies off with it. */

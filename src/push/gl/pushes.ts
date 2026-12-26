@@ -215,6 +215,7 @@ export function buildPushes(tall: boolean, before: Chapter): Chapter & { goal: T
 
   return {
     root, set, tape, seen, shots, goal, dir, landed, lamps,
+    score: [[HIT, "steel"], [CUPPED, "cup"]],
     tipping: lift,
     /** First up, then over. */
     tip(a) {

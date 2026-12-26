@@ -10,6 +10,7 @@
 | Redesign sketches (`docs/redesign/*.webp`) | Drawn for the proposal in `docs/REDESIGN.md` | Yours | Pictures only. They show Anek Latin and Tiro Devanagari Hindi (both SIL Open Font License 1.1); neither font is in this repo yet. |
 | Unbounded, Onest (new site, `src/app/(push)/layout.tsx`) | Google Fonts, fetched by `next/font` at build time and served from our own site | SIL Open Font License 1.1 | Titles in Unbounded, everything else in Onest. |
 | 3D objects, lettering and still pictures of the new site (`src/push/gl`, `public/push`) | Written for this project, drawn with three.js (MIT) | Yours | No models or textures were downloaded. The stills are captures of the site itself. |
+| Sound of the new site (`src/push/sound.ts`) | Written for this project | Yours | Every note is made in the browser with the Web Audio API. There are no recordings or samples. |
 
 No assets were downloaded from Spline, Sketchfab, Poly Haven, BlenderKit, Icons8, LottieFiles, Rive or Unicorn Studio.
 If you add any, list the file, URL, license and required attribution in the table above.

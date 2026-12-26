@@ -25,7 +25,7 @@ Full-page captures can differ by about 1% from run to run because Chrome changes
 
 ## Things that will catch you out
 
-- There are two sites with separate root layouts: `src/app/(classic)` at `/` and `src/app/(push)` at `/push` and `/work/<name>`. `global-not-found.tsx` serves both and must not import fonts or style sheets, because they would then load on every page.
+- There are two sites with separate root layouts: `src/app/(classic)` at `/` and `src/app/(push)` at `/push`, `/work/<name>` and `/facts`. `global-not-found.tsx` serves both and must not import fonts or style sheets, because they would then load on every page. It is plain CSS with a small inline script, and its `HOME` must change when the new site moves to `/`.
 - One canvas and one renderer serve every page of the new site (`gl/house.ts`). `gl/host.ts` decides who draws: the run of nine stops (`gl/director.ts`) or a project page (`gl/visit.ts`). It lives in the layout, so going from a slab to a project never starts the 3D again.
 - A project page has three scenes, `story`, `closer` and the next project's slab. Each is a pure function of its own time `t` (`gl/worlds/scene.ts`), and a scene off the screen neither plays nor draws. To add a project: its entry in `content.ts`, its words in `worlds.ts`, a file in `gl/worlds/`, a line in `plays` in `visit.ts`, and its pictures in `public/push/work`.
 - Names and prices in the scenes are samples or come from the project's own files. Every sentence in `worlds.ts` was checked against that project's public code, so check again before changing one.
@@ -35,6 +35,10 @@ Full-page captures can differ by about 1% from run to run because Chrome changes
 - `set.ts` patches three.js shader text and throws if that text has changed, so check `/push` after any three.js update.
 - "Set it up again" is a live rewind (`setItUpAgain` in `store.ts`, `UNDO` in `director.ts`). It only runs from the last stop with all nine built. Anywhere else, or with reduced motion, it is a plain jump to the top.
 - The message card on `/push` posts to `/api/send-email`, which needs the mail settings in `.env.example`. The browser checks fake that address, so they never send anything.
+- Sound is made in the browser, with no recordings. A scene lists its hits in `score` as `[time, kind, force]` (`gl/score.ts`), and domino rows made by `dominoes()` announce themselves. `hear.ts` is all the 3D knows of it; `sound.ts` loads only when sound is turned on.
+- "Watch it run" (`setWatching` in `store.ts`, `lead()` in `director.ts`) only moves the page down one stop at a time when the reading time is over. Everything else is the ordinary run.
+- Links between pages of the new site use `Way`. It asks the 3D for a way out (`Show.leads`), then turns the page (`ui/turn.ts`, view transitions), then falls back to a fade. Animation frames do not run while a page is being turned.
+- `/facts` never starts the 3D, and must print on one A4 page. The browser checks count the pages.
 - `/push?film` hands control of `R` to a script, and `/push?check` lets a script watch. Both add `window.__push`. On a project page the same two words add `window.__world`, with `draw(scene, t, dark)`, `state()` and `ends()`.
 - The pictures in `public/push` are captures of each finished stop, and those in `public/push/work` of each project's two scenes. Take new ones when a stop or scene changes.
 - Anything that first appears in the middle of a scene must be sent to the graphics chip beforehand (`house.prepare`, then `house.warm`), or the picture stops for a tenth of a second when it does.

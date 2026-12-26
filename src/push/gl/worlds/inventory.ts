@@ -8,6 +8,7 @@ import { Tape } from "../tape";
 import { track } from "../track";
 import { smallFont, widthOf } from "../type";
 import { chalk, drop, getUp, print, recorded, row, workshop, type Scene, type World } from "./scene";
+import { type Hit } from "../score";
 
 /** The three items in the project's own sample data: how many are left, and the level set for each. */
 const ITEMS = [
@@ -179,7 +180,7 @@ function story(tall: boolean): Scene {
   /** 1 the moment the shelf is low, with a blink each time an order is taken from it after that. */
   const danger = (t: number) => step(LOW, LOW + 0.2, t);
   return {
-    root, END, lamps: w.lamps, loose: w.loose, dispose: w.dispose,
+    root, END, score: [...pushes.map((t): Hit => [t + SHOVE, "wood", 0.7]), [LOW, "bell", 0.5], [FLY, "tick"], [LAND, "cup", 0.6], [AGAIN, "thud", 0.4]], lamps: w.lamps, loose: w.loose, dispose: w.dispose,
     set(t) {
       chain.set(t);
       still.forEach((q) => q.m.rotation.set(q.sway.z * 0.6, 0, -q.sway.x * 0.6));
@@ -308,7 +309,7 @@ function closer(tall: boolean): Scene {
   items.forEach((q) => w.seen.push(box(q.g, 0, FOOT + L.high / 2, -0.4, L.wide, L.high, 1.4, colour(q.c), 0, q.glow)));
   const lamp = w.lamp(x(0), 1, colour("red"), 11), p = vec(0, 0, 0), d = vec(0, 0, 0);
   return {
-    root, END, tape, lamps: w.lamps, seen: w.seen, loose: w.loose, dispose: w.dispose,
+    root, END, score: [...first.map((t): Hit => [t, "note", 0.6]), ...second.map((t): Hit => [t, "note", 0.4]), [FLY, "tick"], [LAND, "cup", 0.6]], tape, lamps: w.lamps, seen: w.seen, loose: w.loose, dispose: w.dispose,
     set(t) {
       let hot = 0;
       items.forEach((q, i) => {

@@ -4,6 +4,7 @@ import { block, chrome, dominoes, group, outline, paint, put, rod, solid, vec } 
 import { colour, lacquer, type Colour } from "../set";
 import { see } from "../shots";
 import { chalk, drop, fit, heart, person, pop, print, row, workshop, type Scene, type Shop, type World } from "./scene";
+import { row as beats, type Hit } from "../score";
 
 const COMMITTEES = [
   { name: "Sports", c: "orange", follow: false }, { name: "Coding", c: "butter", follow: true }, { name: "Drama", c: "pink", follow: true },
@@ -80,7 +81,7 @@ function story(tall: boolean): Scene {
   /** From one place to another, leaving at one speed and arriving at another. */
   const ease = (k: number, v0: number, v1: number) => k * (1 - k) * (1 - k) * v0 + k * k * (3 - 2 * k) + k * k * (k - 1) * v1;
   return {
-    root, END, lamps: w.lamps, loose: w.loose, dispose: w.dispose,
+    root, END, score: [[HIT, "wood", 0.7], ...news.map((n): Hit => [n.lands, "wood", 0.5]), [LIKE, "glass"], [HOME, "note"]], lamps: w.lamps, loose: w.loose, dispose: w.dispose,
     set(t) {
       chain.set(t);
       const tremble = ring(t - HIT, 3.6, 22);
@@ -213,7 +214,7 @@ function closer(tall: boolean): Scene {
   const START = 3.6, STAY = CH / 2 + 0.06, GO = 0.5, BUMP = GO + 0.72, NEXT = BUMP + 1.35, WAIT = NEXT + 0.6, OPEN = WAIT + 0.12, THROUGH = OPEN + 0.42, JUMP = THROUGH + 0.62, FLY = 0.78, LANDS = JUMP + FLY, END = LANDS + 1.7, shut = drop(ARM, 0.4, 1.2, 0.22), CLOSE = JUMP + 0.12;
   const lamp = w.lamp(all.position.x, all.position.z + 1, colour("butter"), 13), warn = w.lamp(all.position.x + LANE * S, all.position.z + 3, colour("red"), 8), at = vec(0, 0, 0);
   return {
-    root, END, lamps: w.lamps, loose: w.loose, dispose: w.dispose,
+    root, END, score: [[BUMP, "thud", 0.5], [OPEN, "steel", 0.4], [LANDS, "thud", 0.6], ...beats(3, LANDS + 0.1, 0.09, "note")], lamps: w.lamps, loose: w.loose, dispose: w.dispose,
     set(t) {
       const [yes, not] = folk, hop = (u: number) => 0.55 * Math.sin(clamp(u / 0.34) * Math.PI);
       folk.forEach((f, i) => {

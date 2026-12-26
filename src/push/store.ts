@@ -1,14 +1,18 @@
 import { useSyncExternalStore } from "react";
 import { stops } from "./content";
+import { listen } from "./hear";
 
 export type Theme = "light" | "dark";
 
 interface State {
   /** Index of the stop the push has reached or is heading for. */
   stop: number;
+  sound: boolean;
+  /** The run is playing itself, one stop after the other. */
+  watching: boolean;
 }
 
-let state: State = { stop: 0 };
+let state: State = { stop: 0, sound: false, watching: false };
 const listeners = new Set<() => void>();
 const subscribe = (fn: () => void) => {
   listeners.add(fn);
@@ -24,6 +28,28 @@ export function setStop(stop: number) {
   emit();
 }
 export const useStop = () => useSyncExternalStore(subscribe, () => state.stop, () => 0);
+
+/** Off on every visit until somebody turns it on, and then on for as long as they stay. */
+export function setSound(sound: boolean) {
+  state = { ...state, sound };
+  emit();
+  listen(sound).catch(() => {
+    // No sound on this device: the switch goes back.
+    state = { ...state, sound: false };
+    emit();
+  });
+}
+export const useSound = () => useSyncExternalStore(subscribe, () => state.sound, () => false);
+
+/** Starts the whole run playing by itself, or stops it where it is. */
+export function setWatching(watching: boolean) {
+  if (watching === state.watching) return;
+  state = { ...state, watching };
+  document.documentElement.toggleAttribute("data-watching", watching);
+  emit();
+}
+export const isWatching = () => state.watching;
+export const useWatching = () => useSyncExternalStore(subscribe, () => state.watching, () => false);
 
 // The mode lives on <html> because the script in the layout sets it before React starts.
 export const getTheme = (): Theme => (document.documentElement.dataset.theme === "dark" ? "dark" : "light");
@@ -64,6 +90,7 @@ export function setItUpAgain() {
 
 /** Scrolls the page to a stop. */
 export function goTo(stop: number, behavior: ScrollBehavior = "smooth") {
+  setWatching(false);
   jumps.forEach((fn) => fn(stop));
   document.getElementById(stops[stop].id)?.scrollIntoView({
     behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : behavior,
@@ -71,8 +98,8 @@ export function goTo(stop: number, behavior: ScrollBehavior = "smooth") {
 }
 
 // ---------- which view has the canvas ----------
-/** "run" for the nine stops, or the path of a project. */
-export type View = "run" | (string & {});
+/** "run" for the nine stops, "facts" for the page without 3D, or the path of a project. */
+export type View = "run" | "facts" | (string & {});
 let view: View | null = null;
 const views = new Set<() => void>();
 /** Called by a page once its words are in place. */
@@ -88,15 +115,30 @@ export const onView = (fn: () => void) => {
   };
 };
 
-const exits = new Set<(to: View) => Promise<void>>();
+type Exit = (to: View, fade: boolean) => Promise<void> | undefined;
+const exits = new Set<Exit>();
 /** Told when the visitor is about to go to another page, so that the 3D can play its way out first. */
-export const onLeave = (fn: (to: View) => Promise<void>) => {
+export const onLeave = (fn: Exit) => {
   exits.add(fn);
   return () => {
     exits.delete(fn);
   };
 };
-export const leaveFor = (to: View) => Promise.all([...exits].map((fn) => fn(to)));
+/** Plays the way out to another page. Nothing comes back when the 3D has none, unless it is asked to `fade` then. */
+export const leaveFor = (to: View, fade: boolean) => {
+  const going = [...exits].map((fn) => fn(to, fade)).filter(Boolean);
+  return going.length ? Promise.all(going) : undefined;
+};
+
+const comers = new Set<() => void>();
+/** Told by the 3D when a page has its first picture. */
+export const arrived = () => comers.forEach((fn) => fn());
+export const onArrive = (fn: () => void) => {
+  comers.add(fn);
+  return () => {
+    comers.delete(fn);
+  };
+};
 
 const replays = new Set<() => void>();
 /** Told when the visitor wants to see a project's story once more. */

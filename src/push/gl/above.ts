@@ -14,6 +14,7 @@ import { topple } from "./topple";
 import * as toys from "./toys";
 import { track } from "./track";
 import { CAP, font, widthOf } from "./type";
+import { row } from "./score";
 
 const TILE = { h: 1.35, w: 1.08, t: 0.18 }, ROW = 1.2, STEP = 0.75; // one domino, and how far apart they stand
 const HIGH = 11; // where the umbrella lets go of the ball
@@ -205,6 +206,8 @@ export function buildAbove(tall: boolean, before: Chapter): Above {
 
   return {
     root, set, tape, seen, shots, goal, place: L, turned, home: { ...local(goal), y: goal.y },
+    // One note for every column of the field.
+    score: [[hits[0], "steel", 0.6], ...row(cols, hits[deep >> 1], BEAT, "wood", 0.2), [CUPPED, "cup"]],
     landed: L(EDGE, 0, -1.6),
     tip: (x) => cup.tip(x),
     tipping: (R) => (R > T0 ? 1 : 0),

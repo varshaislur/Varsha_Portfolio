@@ -9,6 +9,7 @@ import { key, see } from "./shots";
 import { Tape } from "./tape";
 import { track } from "./track";
 import { font } from "./type";
+import { type Hit } from "./score";
 
 /** Where the table ends and the rails go over the side. */
 export const EDGE = 25.4;
@@ -159,6 +160,7 @@ export function buildAbout(tall: boolean, T0: number): Chapter & { goal: THREE.V
 
   return {
     root, set, tape, seen, goal, landed, shots,
+    score: [[LAND, "thud"], ...word.flatMap((a): Hit[] => [[a.t, "note"], [a.t + 0.45, "thud", 0.25]]), [CUPPED, "cup"]],
     tipping: (R) => 1.62 * step(T0, T0 + TIP * 1.15, R),
     tip: cup.tip,
     events: { START: T0, LAND, SHOW: tall ? LAST + 0.1 : FIRST + 0.35, CLEAR: T0 + 4, FIRST, LAST, CUPPED, END },

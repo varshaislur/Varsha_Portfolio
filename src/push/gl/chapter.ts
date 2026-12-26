@@ -1,5 +1,6 @@
 import type { Color, Group, Intersection, IUniform, Vector3 } from "three";
 import type { Mirrored } from "./ball";
+import type { Hit } from "./score";
 import type { Key } from "./shots";
 import type { Tape } from "./tape";
 
@@ -43,6 +44,8 @@ export interface Chapter {
   shots: Key[];
   seen: Mirrored[];
   lamps: Lamp[];
+  /** What can be heard, and when. The dominoes speak for themselves. */
+  score?: Hit[];
   /** Tells the chapter how far the next one has tipped its cup over. */
   tip?(angle: number): void;
   /** How far this chapter has tipped the cup of the one before it. */

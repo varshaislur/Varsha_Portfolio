@@ -463,6 +463,7 @@ export function buildName(tall: boolean): Chapter & { wait: THREE.Vector3; first
 
   return {
     root, set, tape, seen, wait, first, shots,
+    score: [[CATCH, "steel", 0.5], [FIRE, "thud", 0.6], [GULP, "note"], [SPIT, "cup", 0.7], [LAND, "steel"], [RING, "bell"], [CUPPED, "cup"]],
     tip: cup.tip,
     landed: first,
     events: { START: 0, LAND: -1, SHOW: -1, CLEAR: 0, PUSH, CATCH, FIRE, GULP, SPIT, HIT: LAND, PADDLE: paddleAt, RING, CUPPED, END },

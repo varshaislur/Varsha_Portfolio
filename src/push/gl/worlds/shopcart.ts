@@ -4,6 +4,7 @@ import { bar, block, chrome, dominoes, fuse, group, paint, put, rod, vec } from 
 import { colour, lacquer, type Colour } from "../set";
 import { see } from "../shots";
 import { chalk, coast, fit, plunge, pop, print, row, workshop, type Scene, type Shop, type World } from "./scene";
+import { type Hit } from "../score";
 
 /** Three phones from the project's own data file. */
 const PHONES = [
@@ -110,7 +111,7 @@ function story(tall: boolean): Scene {
   const glow = w.lamp(L.to, L.lane + 2, colour("pink"), 12), wide = w.lamp(L.page.x, L.page.z + 3, colour("cream"), 13);
   const nudge = w.sway(L.page.x, H, L.page.z, 0.25);
   return {
-    root, END, lamps: w.lamps, loose: w.loose, dispose: w.dispose,
+    root, END, score: [...phones.map((p): Hit => [p.at, "wood", 0.7]), ...phones.map((p): Hit => [p.at + 0.1, "glass"]), [STOP, "bell", 0.7]], lamps: w.lamps, loose: w.loose, dispose: w.dispose,
     set(t) {
       chain.set(t);
       const s = roll(t), x = L.from + s, thump = phones.reduce((n, p) => n + ring(t - p.at, 9, 36), 0), halt = ring(t - STOP + 0.1, 3.4, 15);
@@ -201,7 +202,7 @@ function closer(tall: boolean): Scene {
   });
   const FLY = 0.75, DONE = Math.max(...plates.map((p) => p.at)) + FLY, END = DONE + 1.4, thud = plunge(0.4), lamp = w.lamp(L.table.x, L.table.z + 3, colour("pink"), 12);
   return {
-    root, END, lamps: w.lamps, loose: w.loose, dispose: w.dispose,
+    root, END, score: [[GO, "tick"], ...plates.map((p): Hit => [p.at + FLY, "wood", 0.4]), [DONE + 0.2, "note"]], lamps: w.lamps, loose: w.loose, dispose: w.dispose,
     set(t) {
       const at = reach(t);
       blade.position.set(L.page.x, at, L.page.z + 0.5);

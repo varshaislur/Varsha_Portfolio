@@ -55,8 +55,8 @@ src/components/site/    page sections. HeroScene.tsx is the canvas hero
 src/components/ui/      small reusable pieces
 src/data/               content
 src/app/(classic)/      the current site's pages and its globals.css
-src/app/(push)/         the new site, at /push and /work/<project> until it is finished
-src/push/               the new site: words in content.ts and worlds.ts, the 3D in gl/, buttons and header in ui/
+src/app/(push)/         the new site, at /push, /work/<project> and /facts until it is finished
+src/push/               the new site: words in content.ts and worlds.ts, the 3D in gl/, the sound in sound.ts, buttons and header in ui/
 public/push/            still pictures for browsers without WebGL
 scripts/check-push.mjs  browser checks for the new site: npm run check:push
 public/                 screenshots and the résumé

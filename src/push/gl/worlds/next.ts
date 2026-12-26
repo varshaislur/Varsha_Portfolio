@@ -84,7 +84,7 @@ export function slabOf(project: { name: string; colour: string; ink: string }, t
   const lampGlow = w.lamp(0, -3, paint.color, 16);
   const mid = vec(0, 0, -THICK - HIGH * 0.52).applyAxisAngle(vec(0, 1, 0), YAW);
   return {
-    root, tape, END, OVER, lamps: w.lamps, seen: w.seen, loose: w.loose,
+    root, tape, END, OVER, score: [[HIT, "thud", 0.8], [PUSH, "steel"], [lands, "thud"]], lamps: w.lamps, seen: w.seen, loose: w.loose,
     landing: { x: mid.x, z: mid.z, t: lands },
     set(t) {
       if (t !== now) leans = angles((now = t));

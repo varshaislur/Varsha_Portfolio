@@ -1,6 +1,6 @@
 # One Push: design for Varsha Islur's portfolio
 
-**Status: approved 26 December 2026, being built in phases.** Steps are in `docs/superpowers/plans/`, one file for each phase. The first phase (the name and About) and the second (all nine stops) were approved on 26 December 2026. The third (the eight project worlds) was built the same day and is waiting for approval. The pictures are sketches and live outside the repo, in `notes/five/plan/pages/`. The moving study is `notes/five/chain/`.
+**Status: approved 26 December 2026, being built in phases.** Steps are in `docs/superpowers/plans/`, one file for each phase. The first phase (the name and About), the second (all nine stops) and the third (the eight project worlds) were approved on 26 December 2026. The fourth (the extras) is built and waits for approval. The pictures are sketches and live outside the repo, in `notes/five/plan/pages/`. The moving study is `notes/five/chain/`.
 
 ## What this is
 
@@ -157,11 +157,11 @@ The floor changes colour where the push lands: the new colour spreads out from t
 
 - **The menu is nine small dominoes** in the bottom corner. Fallen means seen. Pointing at one shows its name, and choosing it jumps there. It doubles as the progress bar. On a phone the row is one button: tapping it opens a sheet with the nine stops by name, plus sound, facts and Watch it run.
 - **Always at the top:** her name (back to start) on the left. On the right: sound, light switch, Facts and Contact me. A phone shows the light switch and Contact me, and the rest is in the menu sheet.
-- **Watch it run:** plays the whole chain as a film of about a minute, with no scrolling. The button sits under the opening statement. It is a real video recorded from the finished site, in light and dark, wide and tall, so it plays on anything.
+- **Watch it run:** plays the whole chain by itself in about a minute and a half, with no scrolling and time to read each stop. The button sits under the opening statement, and in the menu sheet. Scrolling, Escape or Stop hands the page back. The plan was a recorded video. It plays live instead, because that is sharper, follows the light switch and the sound, and downloads nothing.
 - **Rewind:** at the end, everything stands back up at high speed, all the way to the first domino. It is a short clip of the same film running backwards, so no stop has to be loaded again. It ends on the live first stop.
 - **Sound:** each fall plays a soft wooden note, and long runs become a tune. Off until turned on.
 - **Straight to the facts:** a plain page at `/facts` with role, path, skills, projects and links. It prints cleanly on one page, so it doubles as an up-to-date résumé.
-- **Changing page:** the page tips over like a slab and knocks the next one into place.
+- **Changing page:** the page tips over like a slab and shows the next one behind it. The dive into a slab and the way into the next project keep their own moves. A browser without view transitions gets a short fade.
 - **Missing page (404):** a chain with one domino missing. Choosing the gap drops it in, and the chain runs home.
 
 Type is Unbounded for headings and Onest for reading, as in the study. The name is modelled by hand, not set in a font. Body text is never smaller than 17 px, and it always sits on a calm part of the floor, never over moving objects.

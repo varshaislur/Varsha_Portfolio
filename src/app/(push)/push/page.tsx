@@ -6,6 +6,7 @@ import { Contact } from "@/push/ui/Contact";
 import { Header } from "@/push/ui/Header";
 import { Menu } from "@/push/ui/Menu";
 import { Open } from "@/push/ui/Open";
+import { Watch } from "@/push/ui/Watch";
 import { Way } from "@/push/ui/Way";
 
 export default function PushPage() {
@@ -25,6 +26,7 @@ export default function PushPage() {
               <br />
               {person.job}
             </p>
+            <Watch />
           </div>
         </section>
         <section id="about" className="stop">

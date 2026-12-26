@@ -4,6 +4,7 @@ import type { Lamp } from "../chapter";
 import { clamp, G } from "../maths";
 import { group, paint, put, type Domino } from "../parts";
 import { colour, lacquer, type Colour } from "../set";
+import type { Hit } from "../score";
 import type { Key } from "../shots";
 import type { Tape } from "../tape";
 import { lettering, smallFont, widthOf } from "../type";
@@ -31,6 +32,8 @@ export interface Scene {
   loose?: Loose[];
   /** Where and when another colour lands on the floor. */
   landing?: { x: number; z: number; t: number };
+  /** What can be heard, and when. The dominoes speak for themselves. */
+  score?: Hit[];
   /** For the next project's slab: when it has fallen, and its colour fills the picture. */
   OVER?: number;
   dispose(): void;

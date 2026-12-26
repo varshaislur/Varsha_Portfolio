@@ -3,6 +3,9 @@
 import { useRef } from "react";
 import { stops } from "../content";
 import { goTo, useStop } from "../store";
+import { SoundSwitch } from "./SoundSwitch";
+import { Watch } from "./Watch";
+import { Way } from "./Way";
 
 // How far each fallen domino leans when the wave has stopped at the one standing. Same maths as the 3D ones.
 const pitch = 22, height = 32, thick = 7;
@@ -71,6 +74,13 @@ export function Menu() {
             </li>
           ))}
         </ol>
+        <div className="sheet-more">
+          <Watch className="" onPick={() => sheet.current?.close()} />
+          <SoundSwitch words />
+          <Way to="facts" href="/facts" onClick={() => sheet.current?.close()}>
+            Facts
+          </Way>
+        </div>
         <button type="button" className="sheet-close" onClick={() => sheet.current?.close()}>
           Close
         </button>

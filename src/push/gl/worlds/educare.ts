@@ -5,6 +5,7 @@ import { colour, lacquer, type Colour } from "../set";
 import { see } from "../shots";
 import { lettering, smallFont, widthOf } from "../type";
 import { cascade, coast, drop, getUp, print, row, swing, workshop, type Scene, type World } from "./scene";
+import { row as beats, type Hit } from "../score";
 
 /** Lettering for the back of something that falls towards the camera: upside down while it stands, right way up once it is down. */
 const BACK = new THREE.Matrix4().makeBasis(vec(1, 0, 0), vec(0, -1, 0), vec(0, 0, -1));
@@ -112,7 +113,7 @@ function story(tall: boolean): Scene {
 
   const warm = w.lamp(L.cx, zb + 3, colour("cream"), 15), pinkLamp = w.lamp(X, Z + 3, colour("pink"), 10), gold = w.lamp(first + 2 * L.gap, line, colour("butter"), 12);
   return {
-    root, END, lamps: w.lamps, loose: w.loose, seen: [], dispose: w.dispose,
+    root, END, score: [[ARRIVE, "thud", 0.4], ...beats(5, ARRIVE + 0.22, 0.2, "tick"), [DROP, "note"], [UP, "note"], [FALL, "thud", 0.4], ...hits.slice(1).map((t): Hit => [t, "wood"]), [DONE, "bell", 0.6]], lamps: w.lamps, loose: w.loose, seen: [], dispose: w.dispose,
     set(t) {
       red.set(t);
       const k = lin(GO, ARRIVE, t), go = coast(k, 0.75);
@@ -210,7 +211,7 @@ function closer(tall: boolean): Scene {
 
   const lamp = w.lamp(L.cx, 4, colour("butter"), 16);
   return {
-    root, END, lamps: w.lamps, loose: w.loose, dispose: w.dispose,
+    root, END, score: [...HOME.map((t): Hit => [t, "wood", 0.7]), [NONE, "thud", 0.3], [TOTAL, "bell", 0.6]], lamps: w.lamps, loose: w.loose, dispose: w.dispose,
     set(t) {
       sheets.forEach((s) => {
         const k = coast(lin(s.start, s.there, t), 0.8), dock = step(s.there, s.home, t), u = t - s.home;

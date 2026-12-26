@@ -1,9 +1,11 @@
-import { getView, onLeave, onView, type View } from "../store";
+import { arrived as tell, getView, onLeave, onView, type View } from "../store";
 import { projectAt } from "../worlds";
 import { openHouse } from "./house";
 
 /** A view that can have the canvas. */
 export interface Show {
+  /** Has it a way out of its own to that page? */
+  leads(to: View): boolean;
   /** Plays its way out towards another page, and ends on that page's colour if it can. */
   leave(to: View): Promise<void>;
   /** Stops, and takes its things out of the scene. */
@@ -12,6 +14,19 @@ export interface Show {
   resume(from?: View): void;
   dispose(): void;
 }
+
+/** The facts have no 3D: the canvas waits out of sight until another page needs it. */
+const nothing: Show = {
+  leads: () => false,
+  leave: async () => {},
+  pause() {},
+  resume() {
+    // The page itself knows what light it is in.
+    delete document.documentElement.dataset.low;
+    delete document.documentElement.dataset.high;
+  },
+  dispose() {},
+};
 
 // Each view is its own download, fetched when it is first needed.
 const load = {
@@ -23,7 +38,7 @@ const load = {
 export async function host(canvas: HTMLCanvasElement) {
   const html = document.documentElement, house = await openHouse(canvas);
   let run: Show | undefined, shown: Show | undefined, now: View | undefined, busy = false, gone = false, late = 0;
-  const make = async (view: View) => (view === "run" ? (run ??= await (await load.run()).direct(house)) : (await load.visit()).visit(house, view));
+  const make = async (view: View) => (view === "facts" ? nothing : view === "run" ? (run ??= await (await load.run()).direct(house)) : (await load.visit()).visit(house, view));
 
   async function change() {
     if (busy) return;
@@ -41,10 +56,14 @@ export async function host(canvas: HTMLCanvasElement) {
         continue;
       }
       shown = view;
+      house.settle(); // the lights may have changed while the canvas was away
       view.resume(from);
       arrived();
-      delete canvas.dataset.cut;
-      canvas.dataset.on = "";
+      if (view !== nothing) {
+        delete canvas.dataset.cut;
+        canvas.dataset.on = "";
+      }
+      tell();
     }
     busy = false;
   }
@@ -53,14 +72,13 @@ export async function host(canvas: HTMLCanvasElement) {
     delete html.dataset.leaving;
     html.style.removeProperty("--floor");
   };
-  const offView = onView(change), offLeave = onLeave(async (to) => {
-    if (!shown || busy) return;
+  const offView = onView(change), offLeave = onLeave((to, fade) => (shown && !busy && (fade || shown.leads(to)) ? leave(shown, to) : undefined));
+  async function leave(show: Show, to: View) {
     html.dataset.leaving = "";
-    void (to === "run" ? load.run() : load.visit().then((m) => m.fetchWorld(to))); // meanwhile
-    const show = shown;
+    void (to === "run" ? load.run() : to !== "facts" && load.visit().then((m) => m.fetchWorld(to))); // meanwhile
     await show.leave(to);
     // The next page's colour is already behind the canvas when it fades, so nothing flashes in between.
-    if (to !== "run") html.style.setProperty("--floor", projectAt(to)[house.isDark() ? "night" : "colour"]);
+    if (to !== "run" && to !== "facts") html.style.setProperty("--floor", projectAt(to)[house.isDark() ? "night" : "colour"]);
     canvas.dataset.cut = "";
     await new Promise((done) => setTimeout(done, 170));
     // Should the other page never come, this one carries on.
@@ -71,7 +89,7 @@ export async function host(canvas: HTMLCanvasElement) {
       show.resume(now);
       delete canvas.dataset.cut;
     }, 8000);
-  });
+  }
   await change();
   return () => {
     gone = true;

@@ -6,6 +6,7 @@ import type { Lamp } from "./chapter";
 import type { Show } from "./host";
 import { breathe, isTall, SUNNY, type House } from "./house";
 import { clamp } from "./maths";
+import { play, roller } from "./score";
 import { colour, shared } from "./set";
 import { slabOf } from "./worlds/next";
 import type { Scene, World } from "./worlds/scene";
@@ -105,6 +106,8 @@ export async function visit(house: House, name: string): Promise<Show> {
 
   // ---------- one picture ----------
   const pos = ball.mesh.position, glowing = colour("#ff6f4d");
+  let heard = { p: parts[0], t: 0 };
+  const roll = roller();
   function draw(p: Part, time: number, dt: number) {
     const s = p.scene!, t = p.t;
     for (const q of parts) if (q.scene) q.scene.root.visible = q === p;
@@ -117,6 +120,9 @@ export async function visit(house: House, name: string): Promise<Show> {
       lamps.unshift({ x: pos.x, y: 0, z: pos.z - 1.5, colour: glowing, glow: { value: 1.6 * clamp(1.15 - pos.y / 9) }, first: true });
     }
     s.set(t);
+    if (heard.p === p) play(s.score, heard.t, t);
+    heard = { p, t };
+    roll(pos, dt, ball.mesh.visible && p.way !== 0);
     shared.uNow.value = t;
     shared.uDayA.value.copy(here.day);
     shared.uNightA.value.copy(here.night);
@@ -298,10 +304,12 @@ export async function visit(house: House, name: string): Promise<Show> {
     };
   }
 
+  const leads = (to: string) => to === next.path && !!parts[on]?.scene?.OVER && shown(parts[on]) > 0.4 && !still.matches;
   return {
+    leads,
     async leave(to) {
       const p = parts[on];
-      if (to === next.path && p?.scene?.OVER && shown(p) > 0.4 && !still.matches) {
+      if (leads(to)) {
         await new Promise<void>((done) => {
           out = done;
           p.begun = true;

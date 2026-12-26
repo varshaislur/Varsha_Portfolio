@@ -4,6 +4,7 @@ import { block, chrome, dominoes, group, paint, put, rod, vec } from "../parts";
 import { colour, lacquer, type Colour } from "../set";
 import { see } from "../shots";
 import { chalk, coast, drop, many, plunge, print, row, workshop, type Scene, type World } from "./scene";
+import { row as beats, type Hit } from "../score";
 
 type Shop = ReturnType<typeof workshop>;
 const S = 1.3, PITCH = 1.44, LINE = 1.8, FOOT = 0.7, NIGHT = "#0b1140";
@@ -90,7 +91,7 @@ function story(tall: boolean): Scene {
 
   const red = w.lamp(L.a.x, L.a.z + 3, colour("red"), 12), blue = w.lamp(L.b.x, L.b.z + 3, colour("cobalt"), 12);
   return {
-    root, END, lamps: w.lamps, loose: w.loose, dispose: w.dispose,
+    root, END, score: [...typed.map((k): Hit => [k.at + FALL.lands, "wood", 0.5]), ...beats(7, WAVE, 0.09, "note")], lamps: w.lamps, loose: w.loose, dispose: w.dispose,
     set(t) {
       chain.set(t);
       const pulses: [number, number][] = [];
@@ -153,7 +154,7 @@ function closer(tall: boolean): Scene {
   const second = wire(root, tall ? [top(L.b, 1.4), vec(L.b.x + 2.4, TOP + 2.4, -2.4), vec(4.6, TOP + 2.4, 0.6), top(L.c, 2)] : [top(L.b, 1), vec(12.2, TOP + 2.4, -2.4), top(L.c, -1)], "cobalt", "butter");
   const roll = (t: number) => (1 - coast(lin(IN, STOP, t), 0.9)) * L.from, lamp = w.lamp(L.c.x, L.c.z + 3, colour("butter"), 12), cold = w.lamp(L.b.x, L.b.z + 4, colour("cobalt"), 12);
   return {
-    root, END, lamps: w.lamps, loose: w.loose, dispose: w.dispose,
+    root, END, score: [[STOP, "tick"], [PLUG, "steel", 0.5], ...beats(letters.length, RAIN + FALL.lands, EACH, "wood", 0.4), [LAST + FALL.lands, "note"]], lamps: w.lamps, loose: w.loose, dispose: w.dispose,
     set(t) {
       const win = windows[2], away = roll(t), send = (at: number, long: number): [number, number][] => {
         const u = (t - at) / long;
