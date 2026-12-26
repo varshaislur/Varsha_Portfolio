@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 type V3 = [number, number, number];
 
@@ -88,12 +88,20 @@ const rotate = (p: V3, cy: number, sy: number, cx: number, sx: number): V3 => {
   return [x1, p[1] * cx - z1 * sx, p[1] * sx + z1 * cx];
 };
 
+/** Lighter lattice on phones and low-core machines. Reads window, so only call it on the client. */
+function pickDensity() {
+  if (window.matchMedia("(max-width: 767px)").matches) return 0.6;
+  return (navigator.hardwareConcurrency ?? 8) <= 4 ? 0.75 : 1;
+}
+
 /**
  * A translucent neural lattice that follows the pointer.
  * Dependency-free canvas renderer: pauses when off-screen, hidden, or reduced-motion.
  */
-export default function HeroScene({ density = 1, className }: { density?: number; className?: string }) {
+export default function HeroScene({ className }: { className?: string }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  // Hero loads this component with ssr: false, so the initializer always runs in the browser.
+  const [density] = useState(pickDensity);
 
   useEffect(() => {
     const canvas = canvasRef.current;

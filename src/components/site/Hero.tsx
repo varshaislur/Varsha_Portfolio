@@ -1,7 +1,6 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useEffect, useState } from "react";
 import { ArrowDown, Download } from "lucide-react";
 import { profile } from "@/data/profile";
 import { ButtonLink } from "@/components/ui/ButtonLink";
@@ -12,13 +11,6 @@ import { Magnetic } from "@/components/ui/Magnetic";
 const HeroScene = dynamic(() => import("./HeroScene"), { ssr: false });
 
 export function Hero() {
-  const [density, setDensity] = useState(1);
-  useEffect(() => {
-    const small = window.matchMedia("(max-width: 767px)").matches;
-    const lowCores = (navigator.hardwareConcurrency ?? 8) <= 4;
-    setDensity(small ? 0.6 : lowCores ? 0.75 : 1);
-  }, []);
-
   return (
     <section id="home" className="relative flex min-h-[100svh] items-center overflow-hidden">
       <Parallax />
@@ -29,7 +21,7 @@ export function Hero() {
       {/* 3D centerpiece */}
       <div className="scene-in pointer-events-none absolute right-[-22%] top-[10%] aspect-square w-[105%] md:right-[-6%] md:top-1/2 md:w-[min(62%,100svh)] md:-translate-y-1/2 lg:right-0">
         <div className="float-slow plx-front h-full w-full">
-          <HeroScene density={density} className="h-full w-full" />
+          <HeroScene className="h-full w-full" />
         </div>
       </div>
       <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/40 to-transparent md:bg-gradient-to-r md:from-ink md:via-ink/30 md:to-transparent" aria-hidden="true" />

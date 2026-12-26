@@ -7,8 +7,8 @@ import "./globals.css";
 
 const display = localFont({
   src: [
-    { path: "../fonts/InterDisplay-Medium.woff", weight: "500" },
-    { path: "../fonts/InterDisplay-SemiBold.woff", weight: "600" },
+    { path: "../../fonts/InterDisplay-Medium.woff", weight: "500" },
+    { path: "../../fonts/InterDisplay-SemiBold.woff", weight: "600" },
   ],
   variable: "--f-display",
   display: "swap",
@@ -16,8 +16,8 @@ const display = localFont({
 
 const body = localFont({
   src: [
-    { path: "../fonts/Inter-Regular.woff", weight: "400" },
-    { path: "../fonts/Inter-Medium.woff", weight: "500" },
+    { path: "../../fonts/Inter-Regular.woff", weight: "400" },
+    { path: "../../fonts/Inter-Medium.woff", weight: "500" },
   ],
   variable: "--f-body",
   display: "swap",
