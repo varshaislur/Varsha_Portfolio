@@ -9,19 +9,19 @@ import { Way } from "./Way";
 export function ProjectHeader() {
   return (
     <header className="top">
-      <Way to="run" href="/push" className="top-name">
+      <Way to="run" href="/" className="top-name">
         {person.name}
       </Way>
       <nav aria-label="Links">
         <SoundSwitch />
         <LightSwitch />
-        <Way to="run" href="/push#work">
+        <Way to="run" href="/#work">
           All projects
         </Way>
         <Way to="facts" href="/facts" className="wide">
           Facts
         </Way>
-        <Way to="run" href="/push#contact" className="wide">
+        <Way to="run" href="/#contact" className="wide">
           Contact me
         </Way>
       </nav>
@@ -33,15 +33,15 @@ export function ProjectHeader() {
 export function FactsHeader() {
   return (
     <header className="top">
-      <Way to="run" href="/push" className="top-name">
+      <Way to="run" href="/" className="top-name">
         {person.name}
       </Way>
       <nav aria-label="Links">
         <LightSwitch />
-        <Way to="run" href="/push#work" className="wide">
+        <Way to="run" href="/#work" className="wide">
           All projects
         </Way>
-        <Way to="run" href="/push#contact">
+        <Way to="run" href="/#contact">
           Contact me
         </Way>
       </nav>

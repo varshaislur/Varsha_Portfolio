@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Page not found | Varsha Islur" };
 // because anything it imports (fonts, style sheets) would be added to every other page as well.
 
 /** Where the chain runs to. */
-const HOME = "/push";
+const HOME = "/";
 const MANY = 11, GAP = 6; // how many dominoes, and which one is missing
 const PAINTS = ["#ea3413", "#fffaf0"], PIPS = [[1], [0, 2], [0, 1, 2], [0, 2, 3, 5], [0, 1, 2, 3, 5]];
 

@@ -4,7 +4,7 @@
 // Uses the Chrome that is already installed. PUSH_URL changes the address.
 import { chromium } from "playwright-core";
 
-const url = process.env.PUSH_URL ?? "http://localhost:3106/push";
+const url = process.env.PUSH_URL ?? "http://localhost:3106/";
 const work = (name) => new URL(`/work/${name}?check`, url).href;
 const wide = { width: 1280, height: 720 }, phone = { width: 390, height: 780 };
 const gpu = ["--ignore-gpu-blocklist", ...(process.platform === "win32" ? ["--use-angle=d3d11"] : [])];
@@ -162,7 +162,7 @@ const checks = [
     await until("and when turned back", (s) => s.R === s.work?.END && s.want === 3 && s.copy === "work", 3000);
     await page.touchscreen.tap(195, 350);
     await sleep(300);
-    is("a tap shows what it is", !!(await over()) && page.url().includes("/push"), [await over(), page.url()]);
+    is("a tap shows what it is", !!(await over()) && new URL(page.url()).pathname === "/", [await over(), page.url()]);
     await page.touchscreen.tap(195, 350);
     await page.waitForURL("**/work/*", { timeout: 15000 });
   }, `${url}?check#work`],
@@ -333,7 +333,7 @@ const checks = [
     const pages = (await page.pdf({ preferCSSPageSize: true })).toString("latin1").match(/\/Type\s*\/Page[^s]/g).length;
     is("it prints on one page", pages === 1, pages);
     await page.locator(".top-name").click();
-    await page.waitForURL("**/push", { timeout: 9000 });
+    await page.waitForURL("**/", { timeout: 9000 });
     await page.waitForSelector("canvas[data-on]:not([data-cut])", { timeout: 15000 });
     await page.waitForFunction(() => document.querySelector("#start").hasAttribute("data-open") || document.documentElement.hasAttribute("data-ready"), null, { timeout: 15000 });
     is("the page change is over", (await page.waitForFunction(() => !document.documentElement.dataset.turning, null, { timeout: 4000 }).catch(() => 0)) !== 0, 0);
@@ -346,8 +346,8 @@ const checks = [
       await page.getByRole("switch", { name: "Lights" }).click();
       const text = await page.evaluate(() => [getComputedStyle(document.querySelector(".top")).color, getComputedStyle(document.documentElement).backgroundColor]);
       is("the top can be read", text[0] !== text[1], text);
-      await page.locator('.top a[href="/push#contact"]').click();
-      await page.waitForURL("**/push#contact", { timeout: 9000 });
+      await page.locator('.top a[href="/#contact"]').click();
+      await page.waitForURL("**/#contact", { timeout: 9000 });
       await page.waitForFunction(() => !document.documentElement.dataset.turning, null, { timeout: 5000 });
       await until("Contact me is there", (s) => s.want === 8 && s.R === s.contact?.END && s.copy === "contact" && s.dark === dark, 20000);
     }
@@ -366,10 +366,10 @@ const checks = [
     await page.keyboard.press("Enter");
     await sleep(1500);
     is("they all fall", (await page.locator(".at").first().evaluate((x) => +x.style.getPropertyValue("--a"))) > 0.8, 0);
-    await page.waitForURL("**/push", { timeout: 6000 });
+    await page.waitForURL("**/", { timeout: 6000 });
   }, at("/no/such/page")],
   ["missing page: without scripts, and with less motion", { flat: true, expect: /404/, javaScriptEnabled: false }, async ({ page, is }) => {
-    is("both ways home are links", (await page.locator('a[href="/push"]').count()) === 2, await page.locator("a").count());
+    is("both ways home are links", (await page.locator('a[href="/"]').count()) === 2, await page.locator("a").count());
   }, at("/work/nothing-here")],
   // ---------- the project pages ----------
   ["a project: it plays, rests, and plays again", {}, async ({ page, is }) => {
@@ -400,7 +400,7 @@ const checks = [
     is("and closes", !(await page.locator("dialog.full").evaluate((d) => d.open)), true);
     await page.getByRole("link", { name: "All projects" }).focus();
     await page.keyboard.press("Enter");
-    await page.waitForURL("**/push#work", { timeout: 9000 });
+    await page.waitForURL("**/#work", { timeout: 9000 });
   }, work("musicspace")],
   ["a project: on to the next, and back", {}, async ({ page, is }) => {
     await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
