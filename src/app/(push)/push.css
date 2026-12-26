@@ -180,6 +180,14 @@ html:not([data-js]) .sent { display: none; }
 .stop[data-under] .list li > * { padding: 4px 0; font-size: 17px; line-height: 1.2; }
 .stop[data-under] .list li[data-over] a span { text-decoration: underline; text-underline-offset: .2em; }
 
+/* Beside the words, not under them: the row of dominoes comes down just above. */
+@media (min-width: 761px) and (min-aspect-ratio: 1) {
+  #start .copy { display: flex; align-items: flex-end; gap: 30px; max-width: none; }
+  #start .watch { margin: 0; }
+}
+@media (min-width: 761px) and (max-width: 940px) and (min-aspect-ratio: 1) {
+  #start .watch { position: fixed; right: var(--edge); bottom: calc(max(26px, env(safe-area-inset-bottom)) + 56px); }
+}
 @media (max-width: 760px), (max-aspect-ratio: 1) {
   .list { left: var(--edge); width: auto; }
   .pushes { left: var(--edge); max-width: none; bottom: 78px; }

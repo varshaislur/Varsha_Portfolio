@@ -36,4 +36,4 @@
 - [x] 3. Facts, on screen and on one printed page. Header and menu get their final links.
 - [x] 4. Page changes.
 - [x] 5. 404.
-- [ ] 6. Browser checks for all five, speed, pictures at the usual sizes, films for approval.
+- [x] 6. Browser checks for all five, speed, pictures at the usual sizes, films for approval.
