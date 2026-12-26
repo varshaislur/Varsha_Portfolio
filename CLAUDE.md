@@ -45,3 +45,4 @@ Full-page captures can differ by about 1% from run to run because Chrome changes
 - `src/app/api/send-email/route.ts` always connects with `secure: true`, which means port 465.
 - Some copy about Varsha sits in components, not in `src/data`: mainly `About.tsx`, plus section intros and `Contact.tsx`.
 - `/api/projects`, `/api/skills` and `/api/experience` exist, but nothing in the site calls them.
+- Words sit on top of the 3D, so look at a changed scene at 1280×720, 1366×640, 1920×950 and on a phone. Most overlaps only show in short, wide windows.

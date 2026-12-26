@@ -42,7 +42,7 @@ A scene is a pure function of its own time `t`, like the run is of `R`. The only
 - [x] 6. Gitlytics: story and "A README from seven kinds of file".
 - [x] 7. MindLink. 8. MusicSpace. 9. ShopCart. 10. Unhinged. 11. Unisphere.
 - [x] 12. Checks for every world: opens, plays, rests, plays again, next, back, reduced motion, no scripts, phone.
-- [ ] 13. Stills, films (phone and desktop, light and dark), documents.
+- [x] 13. Stills, films (phone and desktop, light and dark), documents.
 
 Old numbered addresses redirect when the new site replaces the present one (phase 5), because the present site still uses them.
 
