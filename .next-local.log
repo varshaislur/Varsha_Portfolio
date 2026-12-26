@@ -1,0 +1,28 @@
+▲ Next.js 16.5.3 (Turbopack)
+- Local:         http://127.0.0.1:3000
+- Network:       http://127.0.0.1:3000
+✓ Ready in 1679ms
+✓ Running next.config.ts took 221ms
+- Experiments (use with caution):
+  ✓ globalNotFound
+
+  Turbopack has seen frequent file updates and is waiting for the filesystem to settle (0.5s elapsed so far; last modified: "\\\\?\\C:\\Users\\varsh\\Documents\\Codex\\varsha portfolio\\Varsha_Portfolio\\node_modules\\next\\dist\\esm\\shared\\lib\\utils").
+  Turbopack has seen frequent file updates and is waiting for the filesystem to settle (0.5s elapsed so far; last modified: "\\\\?\\C:\\Users\\varsh\\Documents\\Codex\\varsha portfolio\\Varsha_Portfolio\\node_modules\\source-map-js\\lib").
+○ Compiling /push ...
+ GET /push 200 in 819ms (next.js: 369ms, application-code: 449ms)
+ GET / 200 in 556ms (next.js: 34ms, application-code: 521ms)
+▲ Next.js 16.5.3 (Turbopack)
+- Local:         http://127.0.0.1:3000
+- Network:       http://127.0.0.1:3000
+✓ Ready in 1581ms
+✓ Running next.config.ts took 156ms
+- Experiments (use with caution):
+  ✓ globalNotFound
+
+ GET /facts 200 in 388ms (next.js: 14ms, application-code: 374ms)
+ GET / 200 in 236ms (next.js: 8ms, application-code: 228ms)
+ GET /_classic 404 in 1612ms (next.js: 1450ms, application-code: 162ms)
+ GET /projects/1 404 in 1613ms (next.js: 1492ms, application-code: 121ms)
+ GET /experience/1 404 in 1615ms (next.js: 1529ms, application-code: 86ms)
+ GET /contact 404 in 1621ms (next.js: 1565ms, application-code: 56ms)
+ GET /work/educare 200 in 744ms (next.js: 107ms, generate-params: 566ms, application-code: 71ms)
